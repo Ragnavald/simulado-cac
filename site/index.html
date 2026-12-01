@@ -447,6 +447,63 @@ body.in-paper{background:var(--viewer)}
   .ct-scrim.open{display:block;position:fixed;inset:0;z-index:30;background:rgba(8,14,19,.45)}
 }
 
+/* Imprimir simulado: folhas A4 medidas em mm e pt, para a prévia na tela sair igual ao papel.
+   A paginação é feita na tela; no papel cada .a4 vira uma página (margem zero em @page, no <style id="a4-page">). */
+.print{display:grid;gap:1.25rem}
+.print h1{font:700 clamp(2rem,5vw,2.75rem)/1.05 var(--f-display);text-transform:uppercase}
+.pr-hint{font-size:.875rem;color:var(--muted)}
+.a4-view{background:var(--viewer);border:1px solid var(--line);border-radius:var(--r-lg);padding:1.25rem;overflow-x:auto}
+.a4-pages{display:grid;justify-content:center;gap:1.25rem}
+.a4{width:210mm;height:296.5mm;display:flex;flex-direction:column;padding:13mm 15mm 9mm;overflow:hidden;background:#fff;color:#111;box-shadow:0 1px 2px rgba(0,0,0,.14),0 8px 22px -8px rgba(0,0,0,.28);font:400 10.5pt/1.38 var(--f-doc)}
+.a4-head{display:flex;align-items:center;gap:3mm;padding-bottom:2.5mm;margin-bottom:5mm;border-bottom:.5mm solid #111}
+.a4-head svg{width:9mm;height:9mm;flex:none}
+.a4-head p{font:700 10.5pt/1.2 var(--f-display);text-transform:uppercase;letter-spacing:.02em}
+.a4-head p span{display:block;color:#555}
+.a4-body{flex:1 1 auto;min-height:0;overflow:hidden;display:grid;gap:4.5mm;align-content:start}
+.a4-foot{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:1mm 4mm;margin-top:3mm;padding-top:2mm;border-top:.25mm solid #999;font-size:8pt;line-height:1.3;color:#444}
+.a4-foot a{color:#111;font-weight:700;text-decoration:none}
+.a4-stack{display:grid;gap:3.5mm}
+.a4-fields{display:flex;gap:6mm;font:700 10pt/1 var(--f-display);text-transform:uppercase;letter-spacing:.03em}
+.a4-fields p{flex:1;display:flex;align-items:flex-end;gap:2mm}
+.a4-fields p span{flex:1;height:6mm;border-bottom:.3mm solid #111}
+.a4-fields p.dt{flex:0 0 48mm}
+.a4-instr{margin:0;padding:3mm 4mm 3mm 8mm;border:.3mm solid #999;display:grid;gap:1.2mm;font-size:9.5pt;line-height:1.35}
+.a4-sec{display:flex;align-items:center;gap:2.5mm;margin:1mm 0 3mm;font:700 13pt/1.1 var(--f-display);text-transform:uppercase;letter-spacing:.01em}
+.a4-sec::before{content:"";width:2.8mm;height:2.8mm;flex:none;background:#111}
+.a4-q{display:grid;gap:1.5mm}
+.a4-st{display:grid;grid-template-columns:7mm minmax(0,1fr);font-weight:700}
+.a4-st span{white-space:pre-line}
+.a4-alts{list-style:none;margin:0;padding:0 0 0 7mm;display:grid;gap:.8mm}
+.a4-alts li{display:grid;grid-template-columns:7mm minmax(0,1fr)}
+.a4-alts.vf{display:flex;gap:12mm}
+.a4-alts.vf li{display:block}
+.a4-end{padding-top:3mm;text-align:center;font:700 11pt/1 var(--f-display);text-transform:uppercase;letter-spacing:.14em;color:#555}
+.a4-note{font-size:9.5pt;line-height:1.35;color:#333}
+.a4-grid{list-style:none;margin:0;padding:4mm 6mm;border:.3mm solid #111;display:grid;grid-auto-flow:column;grid-template-rows:repeat(var(--rows),auto);grid-template-columns:1fr 1fr;gap:2.4mm 10mm}
+.a4-grid li{display:flex;align-items:center;gap:2.2mm}
+.a4-grid b{width:8mm;font:500 9.5pt/1 var(--f-mono)}
+.a4-bub{display:grid;place-items:center;width:6mm;height:6mm;border:.3mm solid #555;border-radius:50%;font:700 7.5pt/1 var(--f-body);color:#555}
+.a4-score{display:flex;align-items:flex-end;gap:2mm;font:700 10pt/1 var(--f-display);text-transform:uppercase;letter-spacing:.03em}
+.a4-score span{width:20mm;height:6mm;border-bottom:.3mm solid #111}
+.a4-keys{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));border-top:.3mm solid #999;border-left:.3mm solid #999}
+.a4-keys li{display:flex;justify-content:space-between;align-items:baseline;padding:1.6mm 3mm;border-right:.3mm solid #999;border-bottom:.3mm solid #999}
+.a4-keys b{font:500 9.5pt/1 var(--f-mono);color:#555}
+.a4-keys strong{font-size:11pt}
+.a4-com{display:grid;gap:1mm}
+.a4-com .a4-st{font-weight:400}
+.a4-com p:not(.a4-st){padding-left:7mm}
+.a4-obs{font-size:9.5pt;color:#333}
+@media print{
+  body.in-print{background:#fff}
+  body.in-print>:not(#app){display:none!important}
+  body.in-print main{padding:0;margin:0;max-width:none}
+  body.in-print .pr-ui{display:none!important}
+  .a4-view{padding:0;border:0;border-radius:0;background:none;overflow:visible}
+  .a4-pages{display:block;zoom:1!important}
+  .a4{box-shadow:none;break-after:page}
+  .a4:last-child{break-after:auto}
+}
+
 /* Modal e aviso */
 .modal{position:fixed;inset:0;z-index:50;display:grid;place-items:center;padding:max(16px,env(safe-area-inset-top,0px)) max(16px,env(safe-area-inset-right,0px)) max(16px,env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px))}
 .scrim{position:absolute;inset:0;background:rgba(8,14,19,.55)}
@@ -457,6 +514,11 @@ body.in-paper{background:var(--viewer)}
 .toast{position:fixed;left:50%;bottom:calc(1.25rem + env(safe-area-inset-bottom,0px));transform:translate(-50%,1rem);opacity:0;pointer-events:none;z-index:60;background:var(--fg);color:var(--bg);padding:.75rem 1.125rem;border-radius:10px;font-weight:700;font-size:.9375rem;transition:opacity .2s,transform .2s;max-width:calc(100% - 32px);text-align:center}
 .toast.show{opacity:1;transform:translate(-50%,0)}
 
+/* com quatro abas, os nomes longos só cabem do lado da marca a partir de ~780px */
+@media (max-width:780px){
+  .nav .nl{display:none}
+  .nav .ns{display:inline}
+}
 @media (max-width:640px){
   body{font-size:1rem}
   .wrap{padding-left:max(12px,env(safe-area-inset-left,0px));padding-right:max(12px,env(safe-area-inset-right,0px))}
@@ -466,8 +528,6 @@ body.in-paper{background:var(--viewer)}
   .pt-chips{flex-wrap:nowrap;overflow-x:auto;padding-bottom:.25rem;scrollbar-width:thin}
   .dg-hint{display:block}
   .brand{font-size:1.3125rem}
-  .nav .nl{display:none}
-  .nav .ns{display:inline}
   .nav button{padding-inline:.5rem}
   .trow{grid-template-columns:minmax(0,1fr) auto}
   .trow .meter{grid-column:1/-1;grid-row:2}
@@ -496,6 +556,7 @@ body.in-paper{background:var(--viewer)}
   .pq-st{grid-template-columns:1.75rem minmax(0,1fr)}
   .pq-alts{padding-left:.5rem}
   .alt{padding-block:.4375rem}
+  .a4-view{padding:.625rem}
 }
 @media (max-width:420px){
   .brand span{display:none}
@@ -505,10 +566,16 @@ body.in-paper{background:var(--viewer)}
 @media (max-width:380px){
   .vpage{display:none}
 }
+/* na tela bem estreita as quatro abas não cabem; a marca, à esquerda, já leva ao início */
+@media (max-width:360px){
+  .nav [data-nav="home"]{display:none}
+}
 @media (prefers-reduced-motion:reduce){
   *,*::before,*::after{transition:none!important;animation:none!important;scroll-behavior:auto!important}
 }
 </style>
+<!-- folha A4 sem margem do navegador (as margens estão em .a4): só fica ativa na aba Imprimir, ver render() -->
+<style id="a4-page">@page{size:A4;margin:0}</style>
 
 <header class="top">
   <div class="wrap">
@@ -520,6 +587,7 @@ body.in-paper{background:var(--viewer)}
       <button data-action="home" data-nav="home">Início</button>
       <button data-action="partes" data-nav="partes"><span class="nl">Partes da arma</span><span class="ns">Partes</span></button>
       <button data-action="banco" data-nav="banco"><span class="nl">Banco de questões</span><span class="ns">Questões</span></button>
+      <button data-action="imprimir" data-nav="imprimir"><span class="nl">Imprimir simulado</span><span class="ns">Imprimir</span></button>
     </nav>
   </div>
 </header>
@@ -604,6 +672,9 @@ const PIX_KEY = "+5511910401320", PIX_LABEL = "(11) 91040-1320";
 /* janela de apoio: aparece no resultado para quem já respondeu `respostas` questões no total e pelo menos `sessao`
    na sessão que terminou; depois some por `pausa` dias, ou por `apoiou` dias se a pessoa copiou a chave ou disse que já apoiou */
 const APOIO = { respostas: 30, sessao: 10, pausa: 7, apoiou: 90 };
+/* simulado impresso: endereço do site e direitos autorais que saem no rodapé de todas as folhas */
+const SITE_URL = "simuladocac.com";
+const COPYRIGHT = "© 2026 Simulado CAC · Ronaldo Ávila A. Jr. Todos os direitos reservados.";
 
 /* ---------- armazenamento local ---------- */
 const KEY = "simulado-cac-v1";
@@ -669,9 +740,10 @@ const MEMBERS = {};
 Q.forEach(q => { (MEMBERS[grp(q)] = MEMBERS[grp(q)] || []).push(q.id); });
 const lastSeen = id => store.seen[id] || (store.stats[id] ? 1 : 0);
 const groupSeen = g => Math.max(...MEMBERS[g].map(lastSeen));
-function pickVaried(pool, n, used){
+// random: sorteia sem olhar o histórico (o simulado impresso não sabe o que a pessoa já viu e precisa variar a cada sorteio)
+function pickVaried(pool, n, used, random){
   used = used || new Set();
-  const cand = shuffle(pool.slice()).map(q => ({ q, g: groupSeen(grp(q)), s: lastSeen(q.id) }))
+  const cand = shuffle(pool.slice()).map(q => ({ q, g: random ? 0 : groupSeen(grp(q)), s: random ? 0 : lastSeen(q.id) }))
     .sort((a, b) => a.g - b.g || a.s - b.s);
   const first = [], rest = [];
   cand.forEach(({ q }) => {
@@ -695,15 +767,19 @@ function newSession(mode, ids, extra){
   save(); go("quiz");
 }
 // o caderno do simulado segue a divisão do regulamento, uma seção por tema, com as questões sorteadas dentro de cada uma
-function startSimulado(){
+function drawSimulado(random){
   let ids = [];
   const used = new Set(), sections = [];
   EXAM.forEach(g => {
-    const r = pickVaried(Q.filter(q => g.temas.includes(q.tema) && !q.desatualizada), g.n, used);
+    const r = pickVaried(Q.filter(q => g.temas.includes(q.tema) && !q.desatualizada), g.n, used, random);
     const part = shuffle(r.first.concat(r.rest));
     if (part.length){ sections.push({ titulo: g.label, n: part.length }); ids = ids.concat(part); }
   });
-  newSession("simulado", ids, { sections });
+  return { ids, sections };
+}
+function startSimulado(){
+  const d = drawSimulado();
+  newSession("simulado", d.ids, { sections: d.sections });
 }
 function startProva(pid){
   const P = PROVAS[pid];
@@ -857,9 +933,14 @@ function render(){
   const inPaper = view === "quiz" && isExam(s);
   document.body.classList.toggle("in-quiz", view === "quiz");
   document.body.classList.toggle("in-paper", inPaper);
+  document.body.classList.toggle("in-print", view === "imprimir");
+  // a página A4 sem margem só vale na aba Imprimir; nas outras, Ctrl+P usa as margens normais do navegador
+  const a4 = document.getElementById("a4-page");
+  if (a4 && a4.sheet) a4.sheet.disabled = view !== "imprimir";
   const app = document.getElementById("app");
-  app.innerHTML = view === "quiz" ? (inPaper ? viewPaper() : viewQuiz()) : view === "result" ? viewResult() : view === "banco" ? viewBank() : view === "partes" ? viewPartes() : viewHome();
+  app.innerHTML = view === "quiz" ? (inPaper ? viewPaper() : viewQuiz()) : view === "result" ? viewResult() : view === "banco" ? viewBank() : view === "partes" ? viewPartes() : view === "imprimir" ? viewPrint() : viewHome();
   if (inPaper) paperMount();
+  if (view === "imprimir") prPaginate(true);
   document.querySelectorAll("[data-nav]").forEach(b => {
     if (b.dataset.nav === view) b.setAttribute("aria-current", "page"); else b.removeAttribute("aria-current");
   });
@@ -1340,6 +1421,158 @@ function closeCartao(focusBack){
   if (focusBack){ const b = document.querySelector(".vct"); if (b) b.focus({ preventScroll: true }); }
 }
 
+/* ---------- imprimir simulado: caderno em folhas A4 para fazer no papel ---------- */
+const PR_GAB = { nao: "Não incluir", letras: "Só as respostas", comentado: "Comentado" };
+const PR_PART = { caderno: "Caderno de questões", folha: "Folha de respostas", gabarito: "Gabarito" };
+// as opções e o último simulado sorteado ficam salvos, para dar para reimprimir o mesmo caderno com o mesmo gabarito
+const pr = Object.assign({ src: "simulado", folha: true, gab: "letras", sim: null }, store.prefs.print || {});
+if (pr.src !== "simulado" && !PROVAS[pr.src]) pr.src = "simulado";
+if (!PR_GAB[pr.gab]) pr.gab = "letras";
+function prSave(){ store.prefs.print = pr; save(); }
+function prSet(){
+  if (pr.src !== "simulado"){
+    const P = PROVAS[pr.src];
+    return { ids: P.secoes.flatMap(x => x.ids), sections: P.secoes.map(x => ({ titulo: x.titulo, n: x.ids.length })), prova: P };
+  }
+  const s = pr.sim;
+  if (!(s && Array.isArray(s.ids) && s.ids.length && s.ids.every(id => BY_ID[id]) && Array.isArray(s.sections))){ pr.sim = drawSimulado(true); prSave(); }
+  return pr.sim;
+}
+// código curto do simulado sorteado, impresso em todas as folhas, para casar cada caderno com o seu gabarito
+function prCode(ids){
+  let h = 2166136261;
+  for (const c of ids.join(",")) h = Math.imul(h ^ c.charCodeAt(0), 16777619);
+  return (h >>> 0).toString(36).toUpperCase().padStart(5, "0").slice(-5);
+}
+function prMeta(set){
+  return { head: paperMeta(set.prova ? { mode: "prova", prova: pr.src } : { mode: "simulado" }).head, tag: set.prova ? set.prova.curto : "Simulado nº " + prCode(set.ids) };
+}
+// cada bloco cabe inteiro numa folha; data-part diz a parte do caderno, e cada parte começa numa folha nova
+function prBlocks(set){
+  const n = set.ids.length, P = set.prova, need = Math.ceil(n * PASS), pct = Math.round(PASS * 100);
+  const list = a => a.length > 1 ? a.slice(0, -1).join(", ") + " e " + a[a.length - 1] : a.join("");
+  const secs = set.sections.length ? set.sections : [{ titulo: "", n }];
+  const key = (q, o) => isVF(q) ? o.key : o.key.toLowerCase();
+  const right = q => optsFor(q).find(o => o.v === q.resposta) || { key: "?", text: "" };
+  const fields = `<div class="a4-fields"><p>Nome<span></span></p><p class="dt">Data<span></span></p></div>`;
+  const semGab = "A prova original não trazia gabarito: as respostas foram definidas na revisão do Simulado CAC.";
+  const instr = (P
+    ? [`Este caderno reproduz a prova de seleção, com as ${n} questões na ordem original: ${list(secs.map(x => x.n + " de " + x.titulo.toLowerCase()))}. Cada questão tem uma única alternativa correta.`,
+       `A prova original durava ${fmtDur(P.duracao_min)}.`]
+    : [`Este caderno tem ${n} questões objetivas, na divisão do regulamento: ${list(secs.map(x => x.n + " de " + x.titulo.toLowerCase()))}. Cada questão tem uma única resposta correta.`,
+       `Para ser aprovado, você precisa acertar ${need} questões (${pct}%). Questão em branco conta como erro.`])
+    .concat(pr.folha ? "Marque as respostas na folha de respostas, que vem depois da última questão, preenchendo o círculo da alternativa escolhida." : "Marque as respostas no próprio caderno: circule a letra da alternativa escolhida ou, nas questões de verdadeiro ou falso, marque um X entre os parênteses.")
+    .concat(pr.gab === "nao" ? [] : `O gabarito${pr.gab === "comentado" ? " comentado" : ""} está no fim do caderno: separe essas folhas antes de começar.`)
+    .concat(P && pr.gab !== "nao" ? semGab : []);
+  const out = [`<div class="blk a4-stack" data-part="caderno">${fields}<ul class="a4-instr">${instr.map(t => `<li>${esc(t)}</li>`).join("")}</ul></div>`];
+  const qBlock = (k, titulo) => {
+    const q = BY_ID[set.ids[k]], vf = isVF(q);
+    const alts = optsFor(q).map(o => `<li><b>${vf ? "(&emsp;)" : key(q, o) + ")"}</b> <span>${esc(o.text)}</span></li>`).join("");
+    return `<div class="blk" data-part="caderno">${titulo ? `<h2 class="a4-sec">${esc(titulo)}</h2>` : ""}<div class="a4-q"><p class="a4-st"><b>${k + 1}.</b><span>${esc(q.enunciado)}</span></p><ol class="a4-alts${vf ? " vf" : ""}">${alts}</ol></div></div>`;
+  };
+  let k = 0;
+  secs.forEach(sec => { for (let j = 0; j < sec.n && k < n; j++, k++) out.push(qBlock(k, j === 0 ? sec.titulo : "")); });
+  for (; k < n; k++) out.push(qBlock(k, ""));
+  out.push(`<div class="blk a4-end" data-part="caderno">Fim da prova</div>`);
+  if (pr.folha){
+    const rows = set.ids.map((id, k) => { const q = BY_ID[id]; return `<li><b>${String(k + 1).padStart(2, "0")}</b>${optsFor(q).map(o => `<i class="a4-bub">${key(q, o)}</i>`).join("")}</li>`; }).join("");
+    out.push(`<div class="blk a4-stack" data-part="folha">${fields}
+      <p class="a4-note">Preencha todo o círculo da alternativa escolhida, com caneta azul ou preta. Marque só uma alternativa por questão.</p>
+      <ol class="a4-grid" style="--rows:${Math.ceil(n / 2)}">${rows}</ol>
+      <p class="a4-score">Acertos<span></span>de ${n}</p></div>`);
+  }
+  if (pr.gab !== "nao"){
+    const keys = set.ids.map((id, k) => `<li><b>${String(k + 1).padStart(2, "0")}</b><strong>${esc(key(BY_ID[id], right(BY_ID[id])))}</strong></li>`).join("");
+    out.push(`<div class="blk a4-stack" data-part="gabarito"><ol class="a4-keys">${keys}</ol><p class="a4-note">${esc(P ? semGab : `Para ser aprovado, são necessários ${need} acertos de ${n} (${pct}%).`)}</p></div>`);
+    if (pr.gab === "comentado") set.ids.forEach((id, k) => {
+      const q = BY_ID[id], o = right(q);
+      out.push(`<div class="blk a4-com" data-part="gabarito">${k === 0 ? `<h2 class="a4-sec">Comentários</h2>` : ""}<p class="a4-st"><b>${k + 1}.</b><span>Resposta: <strong>${esc(isVF(q) ? o.text : key(q, o) + ") " + o.text)}</strong></span></p>${q.justificativa ? `<p>${esc(q.justificativa)}</p>` : ""}${q.observacao ? `<p class="a4-obs"><b>Observação:</b> ${esc(q.observacao)}</p>` : ""}</div>`);
+    });
+  }
+  return out.join("");
+}
+function viewPrint(){
+  const seg = (act, v, label, on) => `<button data-action="${act}" data-v="${esc(v)}" aria-pressed="${on}">${esc(label)}</button>`;
+  const srcs = [seg("pr-src", "simulado", "Simulado sorteado", pr.src === "simulado")].concat(Object.keys(PROVAS).map(k => seg("pr-src", k, PROVAS[k].curto, pr.src === k))).join("");
+  const gabs = Object.keys(PR_GAB).map(k => seg("pr-gab", k, PR_GAB[k], pr.gab === k)).join("");
+  return `<main class="wrap"><div class="print">
+    <div class="pr-ui stack" style="gap:.5rem">
+      <p class="eyebrow">Para fazer no papel</p>
+      <h1>Imprimir simulado</h1>
+      <p class="lede">Monte um caderno de prova em folhas A4, com folha de respostas e gabarito no fim, para imprimir ou salvar em PDF.</p>
+    </div>
+    <section class="panel pr-ui" aria-label="Opções do caderno">
+      <fieldset><legend>Prova</legend><div class="segctl" role="group" aria-label="Prova">${srcs}</div></fieldset>
+      <fieldset><legend>Gabarito no fim do caderno</legend><div class="segctl" role="group" aria-label="Gabarito">${gabs}</div></fieldset>
+      <label class="check" for="pr-folha"><input type="checkbox" id="pr-folha" ${pr.folha ? "checked" : ""}><span>Incluir folha de respostas</span></label>
+      <div class="setup-foot">
+        <span class="muted" id="pr-info" aria-live="polite"></span>
+        <div class="row">
+          <button class="btn" data-action="pr-sortear"${pr.src === "simulado" ? "" : " hidden"}>Sortear outras questões</button>
+          <button class="btn primary lg" data-action="pr-print">Imprimir</button>
+        </div>
+      </div>
+      <p class="pr-hint">Na janela de impressão, escolha papel A4. Para guardar o arquivo, escolha o destino “Salvar como PDF”.</p>
+    </section>
+    <div class="a4-view" role="region" aria-label="Prévia das folhas"><div class="a4-pages" id="a4-pages"></div></div>
+  </div></main>`;
+}
+// distribui os blocos em folhas A4, medindo na própria tela; fresh monta os blocos de novo (opções mudaram)
+function prPaginate(fresh){
+  const host = document.getElementById("a4-pages");
+  if (!host) return;
+  const set = prSet(), M = prMeta(set);
+  let blocks;
+  if (fresh){ const t = document.createElement("div"); t.innerHTML = prBlocks(set); blocks = [...t.children]; }
+  else blocks = [...host.querySelectorAll(".a4-body > .blk")];
+  host.style.zoom = "";
+  host.textContent = "";
+  const pages = [];
+  let body = null, part = "";
+  const mk = p => {
+    const el = document.createElement("section");
+    el.className = "a4";
+    // o número entra com dois dígitos já na medição, para o rodapé não mudar de tamanho depois
+    el.innerHTML = `<header class="a4-head">${MARK}<p>${esc(M.head)}<span>${esc(PR_PART[p])} · ${esc(M.tag)}</span></p></header><div class="a4-body"></div>`
+      + `<footer class="a4-foot"><a href="https://${SITE_URL}">${SITE_URL}</a><span>${esc(COPYRIGHT)}</span><span class="a4-n">Página 00 de 00</span></footer>`;
+    host.appendChild(el); pages.push(el); part = p;
+    return el.querySelector(".a4-body");
+  };
+  // 8 px (2 mm) de folga: na impressão uma linha pode quebrar um pouco diferente da tela
+  const fits = b => b.getBoundingClientRect().bottom <= body.getBoundingClientRect().bottom - 8;
+  blocks.forEach(b => {
+    if (!body || b.dataset.part !== part) body = mk(b.dataset.part);
+    body.appendChild(b);
+    if (body.children.length > 1 && !fits(b)){ b.remove(); body = mk(b.dataset.part); body.appendChild(b); }
+  });
+  pages.forEach((p, i) => {
+    const t = "Página " + (i + 1) + " de " + pages.length;
+    p.querySelector(".a4-n").textContent = t;
+    p.setAttribute("aria-label", t);
+  });
+  const info = document.getElementById("pr-info");
+  if (info) info.textContent = set.ids.length + " questões em " + pages.length + " " + plural(pages.length, "página", "páginas") + " A4" + (set.prova ? "" : " · " + M.tag);
+  prFit();
+  // fontes que chegam depois mudam a altura do texto: pagina de novo quando terminarem
+  if (fresh && document.fonts && document.fonts.status !== "loaded") document.fonts.ready.then(() => { if (view === "imprimir") prPaginate(); });
+}
+// no celular a folha não cabe na tela: a prévia encolhe por inteiro (o papel continua A4)
+const A4_PX = 210 * 96 / 25.4;
+function prFit(){
+  const host = document.getElementById("a4-pages");
+  if (!host) return;
+  const box = host.parentNode, cs = getComputedStyle(box);
+  const z = (box.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight)) / A4_PX;
+  host.style.zoom = z < 1 ? z.toFixed(4) : "";
+}
+function prUpdate(){
+  prSave();
+  document.querySelectorAll('[data-action="pr-src"],[data-action="pr-gab"]').forEach(b => b.setAttribute("aria-pressed", String(b.dataset.v === (b.dataset.action === "pr-src" ? pr.src : pr.gab))));
+  const sb = document.querySelector('[data-action="pr-sortear"]');
+  if (sb) sb.hidden = pr.src !== "simulado";
+  prPaginate(true);
+}
+
 /* ---------- resultado ---------- */
 function viewResult(){
   const s = store.session, exam = isExam(s), sim = s.mode === "simulado", prova = s.mode === "prova";
@@ -1795,6 +2028,11 @@ document.addEventListener("click", async e => {
     case "copy-pix": copyPix(); break;
     case "banco": go("banco"); break;
     case "partes": go("partes"); break;
+    case "imprimir": go("imprimir"); break;
+    case "pr-src": pr.src = el.dataset.v; prUpdate(); break;
+    case "pr-gab": pr.gab = el.dataset.v; prUpdate(); break;
+    case "pr-sortear": pr.sim = drawSimulado(true); prUpdate(); toast("Questões sorteadas de novo: " + prMeta(pr.sim).tag + "."); break;
+    case "pr-print": window.print(); break;
     case "pt-arma": case "pt-chip": case "pt-zone": case "pt-check": case "pt-show": case "pt-reset": ptClick(a, el); break;
     case "resume": go("quiz"); break;
     case "discard":
@@ -1861,6 +2099,7 @@ document.addEventListener("change", e => {
   const id = e.target.id;
   if (id === "opt-novas"){ setup.novas = e.target.checked; updateSetup(); }
   else if (id === "opt-revogadas"){ setup.revogadas = e.target.checked; updateSetup(); }
+  else if (id === "pr-folha"){ pr.folha = e.target.checked; prUpdate(); }
   else if (id === "f-tema" || id === "f-tipo") renderBankList();
 });
 let searchT;
@@ -1901,13 +2140,17 @@ function tick(){
   drawVisible();
 }
 setInterval(tick, 1000);
-if (document.fonts && document.fonts.addEventListener) document.fonts.addEventListener("loadingdone", () => { if (paper && !paperFits()) repaginate(); });
+if (document.fonts && document.fonts.addEventListener) document.fonts.addEventListener("loadingdone", () => {
+  if (paper && !paperFits()) repaginate();
+  if (view === "imprimir") prPaginate();
+});
 let scrollRaf = 0, resizeT;
 window.addEventListener("scroll", () => {
   if (!paper || scrollRaf) return;
   scrollRaf = requestAnimationFrame(() => { scrollRaf = 0; paperScroll(); });
 }, { passive: true });
 window.addEventListener("resize", () => {
+  if (view === "imprimir") prFit();
   if (!paper) return;
   clearTimeout(resizeT);
   resizeT = setTimeout(() => { const h = document.getElementById("pages"); if (paper && h && h.clientWidth !== paper.w) repaginate(); }, 150);
@@ -1921,6 +2164,7 @@ if (hot && typeof hot.snapshot === "function") hot.snapshot(() => ({ view }));
 function start(d){
   if (location.hash === "#partes") view = "partes";
   else if (location.hash === "#questoes") view = "banco";
+  else if (location.hash === "#imprimir") view = "imprimir";
   if (d && typeof d.view === "string") view = d.view;
   render();
 }
