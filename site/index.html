@@ -174,6 +174,21 @@ footer .pix-line b{color:var(--fg);font-family:var(--f-mono);font-weight:500}
 .pix-key{display:flex;flex-wrap:wrap;gap:.625rem;align-items:center}
 .pix-key code{font:500 1.0625rem/1.2 var(--f-mono);background:var(--surface-2);border:1px solid var(--line);border-radius:8px;padding:.5rem .75rem;user-select:all}
 body.in-quiz footer{display:none}
+/* janela que pede apoio no resultado, de tempos em tempos (regras em APOIO, no script) */
+.ap-d{max-width:30rem}
+.ap-d .eyebrow{margin-bottom:-.5rem}
+.ap-key{display:grid;justify-items:start;padding:.875rem 1rem;border:1.5px dashed var(--line-strong);border-radius:8px;background:var(--bg)}
+.ap-key>span:first-child{font-size:.875rem;color:var(--muted)}
+.ap-key code{font:500 1.375rem/1.3 var(--f-mono);user-select:all}
+.ap-key.ok{border-style:solid;border-color:var(--ok);background:var(--ok-soft)}
+.ap-st{font-size:.9375rem;font-weight:700;line-height:1.4}
+.ap-st:not(:empty){margin-top:.5rem}
+.ap-key.ok .ap-st{color:var(--ok)}
+.ap-d .row .link{margin-right:auto;color:var(--muted);font-size:.9375rem}
+@media (max-width:480px){
+  .ap-d .row{flex-direction:column-reverse;align-items:stretch}
+  .ap-d .row .link{margin:.25rem 0 0;align-self:center}
+}
 
 /* Questão */
 .quiz main{padding-top:0}
@@ -586,6 +601,9 @@ const MARK = '<svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16
 
 /* chave Pix para doações: PIX_KEY é o que vai para a área de transferência, PIX_LABEL é o que aparece na tela */
 const PIX_KEY = "+5511910401320", PIX_LABEL = "(11) 91040-1320";
+/* janela de apoio: aparece no resultado para quem já respondeu `respostas` questões no total e pelo menos `sessao`
+   na sessão que terminou; depois some por `pausa` dias, ou por `apoiou` dias se a pessoa copiou a chave ou disse que já apoiou */
+const APOIO = { respostas: 30, sessao: 10, pausa: 7, apoiou: 90 };
 
 /* ---------- armazenamento local ---------- */
 const KEY = "simulado-cac-v1";
@@ -597,7 +615,8 @@ const store = {
   session: saved.session && Array.isArray(saved.session.ids) && saved.session.ids.every(id => BY_ID[id]) && (saved.session.mode !== "prova" || PROVAS[saved.session.prova]) ? saved.session : null,
   prefs: saved.prefs && typeof saved.prefs === "object" ? saved.prefs : {},
   partes: saved.partes && typeof saved.partes === "object" ? saved.partes : {},
-  seen: saved.seen && typeof saved.seen === "object" ? saved.seen : {}
+  seen: saved.seen && typeof saved.seen === "object" ? saved.seen : {},
+  apoio: saved.apoio && typeof saved.apoio === "object" ? saved.apoio : {}
 };
 if (store.session) store.session.since = null;
 function save(){ try { localStorage.setItem(KEY, JSON.stringify(store)); } catch(e){} }
@@ -792,6 +811,7 @@ async function finish(){
   }
   resultFilter = "todas";
   save(); go("result");
+  maybeAskApoio(s);
 }
 function quit(){
   const s = store.session;
@@ -1448,7 +1468,8 @@ function viewApoio(){
     <div class="pix-key"><code>${esc(PIX_LABEL)}</code><button class="btn ink" data-action="copy-pix">Copiar chave Pix</button></div>
   </section>`;
 }
-async function copyPix(){
+// quiet: não mostra o aviso (a janela de apoio mostra o resultado nela mesma)
+async function copyPix(quiet){
   let ok = false;
   try { await navigator.clipboard.writeText(PIX_KEY); ok = true; } catch(e){}
   if (!ok){
@@ -1458,7 +1479,47 @@ async function copyPix(){
     try { ok = document.execCommand("copy"); } catch(e){}
     ta.remove();
   }
-  toast(ok ? "Chave Pix copiada. No app do banco, escolha Pix com chave de celular." : "Não deu para copiar. A chave é o celular " + PIX_LABEL + ".");
+  if (!quiet) toast(ok ? "Chave Pix copiada. No app do banco, escolha Pix com chave de celular." : "Não deu para copiar. A chave é o celular " + PIX_LABEL + ".");
+  return ok;
+}
+const DAY = 864e5;
+const answeredTotal = () => Object.keys(store.stats).reduce((n, id) => n + (store.stats[id].n || 0), 0);
+// chamado ao terminar uma sessão: espera a nota aparecer e só pede apoio se a pessoa ainda estiver no resultado
+function maybeAskApoio(s){
+  if (answeredTotal() < APOIO.respostas || answeredCount(s) < APOIO.sessao || Date.now() < (store.apoio.ate || 0)) return;
+  setTimeout(() => {
+    if (view === "result" && store.session === s && document.getElementById("modal").hidden) askApoio();
+  }, 1500);
+}
+async function askApoio(){
+  const total = answeredTotal();
+  // a pausa começa quando a janela aparece, assim ela não volta nem se a pessoa fechar a aba
+  store.apoio.vezes = (store.apoio.vezes || 0) + 1;
+  store.apoio.ate = Date.now() + APOIO.pausa * DAY;
+  save();
+  let copied = false;
+  const m = await modalBox(`<div class="dialog ap-d" role="dialog" aria-modal="true" aria-labelledby="m-t" aria-describedby="m-b">
+      <p class="eyebrow">Você já respondeu ${total} questões aqui</p>
+      <h2 id="m-t">Apoie o Simulado CAC</h2>
+      <p id="m-b">O site é gratuito e sem anúncios. Se ele está ajudando na sua preparação para a prova, um Pix de qualquer valor apoia o meu trabalho e ajuda a revisar e escrever novas questões.</p>
+      <div class="ap-key" id="ap-key"><span>Chave Pix (celular)</span><code>${esc(PIX_LABEL)}</code><span class="ap-st" id="ap-st" role="status"></span></div>
+      <div class="row"><button class="link" data-m="apoiei">Já apoiei</button><button class="btn" data-m="cancel">Agora não</button><button class="btn primary" data-m="copy">Copiar chave Pix</button></div>
+    </div>`, '[data-m="copy"]', (m, btn) => {
+    if (m !== "copy") return false;
+    copyPix(true).then(ok => {
+      copied = copied || ok;
+      const k = document.getElementById("ap-key");
+      if (!k) return;
+      const st = document.getElementById("ap-st"), c = k.closest(".ap-d").querySelector('.btn[data-m="cancel"]');
+      k.classList.toggle("ok", ok);
+      st.textContent = ok ? "Chave copiada. No app do banco, escolha Pix com chave de celular e cole. Obrigado!" : "Não deu para copiar. No app do banco, escolha Pix com chave de celular e digite o número acima.";
+      c.textContent = "Fechar";
+      if (!btn.contains(document.activeElement)) btn.focus({ preventScroll: true });
+    });
+    return true;
+  });
+  if (copied || m === "apoiei"){ store.apoio.ate = Date.now() + APOIO.apoiou * DAY; save(); }
+  if (m === "apoiei") toast("Muito obrigado pelo apoio!");
 }
 function viewPartesPromo(){
   const prog = ARMAS.map(a => {
@@ -1684,14 +1745,12 @@ function renderBankList(){
 }
 
 /* ---------- diálogo e aviso ---------- */
-function confirmBox(o){
+// abre a janela #modal com o conteúdo dado: Tab circula pelos botões, Esc e o fundo fecham como "cancel".
+// Resolve com o data-m do botão clicado; act(m, botão) pode tratar o clique e devolver true para manter a janela aberta.
+function modalBox(html, focusSel, act){
   return new Promise(res => {
     const root = document.getElementById("modal"), prev = document.activeElement;
-    root.innerHTML = `<div class="scrim" data-m="cancel"></div>
-      <div class="dialog" role="alertdialog" aria-modal="true" aria-labelledby="m-t" aria-describedby="m-b">
-        <h2 id="m-t">${esc(o.title)}</h2><p id="m-b">${esc(o.body)}</p>
-        <div class="row"><button class="btn" data-m="cancel">${esc(o.cancel || "Cancelar")}</button><button class="btn ${o.danger ? "danger" : "primary"}" data-m="ok">${esc(o.ok)}</button></div>
-      </div>`;
+    root.innerHTML = `<div class="scrim" data-m="cancel"></div>` + html;
     root.hidden = false;
     const btns = [...root.querySelectorAll("button")];
     const done = v => {
@@ -1701,17 +1760,23 @@ function confirmBox(o){
       res(v);
     };
     const onKey = e => {
-      if (e.key === "Escape"){ e.preventDefault(); e.stopPropagation(); done(false); }
+      if (e.key === "Escape"){ e.preventDefault(); e.stopPropagation(); done("cancel"); }
       else if (e.key === "Tab"){
         e.preventDefault();
         const i = btns.indexOf(document.activeElement);
         btns[(i + (e.shiftKey ? -1 : 1) + btns.length) % btns.length].focus();
       }
     };
-    root.onclick = e => { const m = e.target.closest("[data-m]"); if (m) done(m.dataset.m === "ok"); };
+    root.onclick = e => { const m = e.target.closest("[data-m]"); if (m && !(act && act(m.dataset.m, m))) done(m.dataset.m); };
     document.addEventListener("keydown", onKey, true);
-    btns[1].focus();
+    root.querySelector(focusSel).focus();
   });
+}
+function confirmBox(o){
+  return modalBox(`<div class="dialog" role="alertdialog" aria-modal="true" aria-labelledby="m-t" aria-describedby="m-b">
+      <h2 id="m-t">${esc(o.title)}</h2><p id="m-b">${esc(o.body)}</p>
+      <div class="row"><button class="btn" data-m="cancel">${esc(o.cancel || "Cancelar")}</button><button class="btn ${o.danger ? "danger" : "primary"}" data-m="ok">${esc(o.ok)}</button></div>
+    </div>`, '[data-m="ok"]').then(v => v === "ok");
 }
 let toastT;
 function toast(msg){

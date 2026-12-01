@@ -37,6 +37,10 @@ python build.py
 
 O `build.py` gera `site/index.html` e `simulado-cac.html` (a mesma página, sem o cabeçalho HTML, usada na publicação como Artifact do Claude).
 
+## Pedido de apoio (Pix)
+
+A chave Pix aparece no rodapé e na tela de resultado. Além disso, uma janela pede apoio ao fim de um simulado, prova ou treino, só para quem já respondeu 30 questões no total e pelo menos 10 na sessão que terminou. Depois de aparecer, ela some por 7 dias, ou por 90 se a pessoa copiar a chave ou clicar em "Já apoiei". A chave fica em `PIX_KEY`/`PIX_LABEL` e esses números em `APOIO`, no começo do script em `template.html`.
+
 ## Aviso
 
 Material de estudo independente, sem vínculo com a Polícia Federal. Confira sempre a legislação em vigor. Antes de tornar o site público, confirme que você pode usar as imagens dos desenhos.
