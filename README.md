@@ -10,6 +10,7 @@ O que o site tem:
 - **Revisar erros:** as questões erradas voltam até a pessoa acertar.
 - **Partes da arma:** desenhos do revólver e da pistola para completar com o nome das peças.
 - **Banco de questões:** consulta com busca e filtros.
+- **Imprimir simulado:** monta um caderno em folhas A4 para fazer no papel (simulado sorteado ou prova anterior), com folha de respostas e gabarito no fim, só as respostas ou comentado. Imprime ou salva em PDF pela janela de impressão do navegador.
 
 ## Como publicar
 
@@ -40,6 +41,10 @@ O `build.py` gera `site/index.html` e `simulado-cac.html` (a mesma página, sem 
 ## Pedido de apoio (Pix)
 
 A chave Pix aparece no rodapé e na tela de resultado. Além disso, uma janela pede apoio ao fim de um simulado, prova ou treino, só para quem já respondeu 30 questões no total e pelo menos 10 na sessão que terminou. Depois de aparecer, ela some por 7 dias, ou por 90 se a pessoa copiar a chave ou clicar em "Já apoiei". A chave fica em `PIX_KEY`/`PIX_LABEL` e esses números em `APOIO`, no começo do script em `template.html`.
+
+## Simulado impresso
+
+Todas as folhas impressas trazem no rodapé o endereço do site, os direitos autorais e o número da página. O endereço fica em `SITE_URL` e o texto de direitos autorais em `COPYRIGHT`, no começo do script em `template.html`. O simulado sorteado ganha um código (por exemplo, "Simulado nº 3C523") impresso em todas as folhas, para cada caderno ficar com o seu gabarito; o último sorteio fica salvo no navegador, para dar para reimprimir o mesmo caderno. A página também abre direto pelo endereço com `#imprimir` no fim.
 
 ## Aviso
 
